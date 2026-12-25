@@ -1,6 +1,18 @@
 const TOKEN_KEY = 'krikbuzz_token';
 const USER_KEY = 'krikbuzz_user';
 const OFFLINE_MATCH_KEY = 'krikbuzz_offline_match_demo';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+export function getWsBaseUrl() {
+  if (import.meta.env.VITE_WS_URL) {
+    return import.meta.env.VITE_WS_URL.replace(/\/$/, '');
+  }
+  if (API_BASE) {
+    return API_BASE.replace(/^http/, 'ws');
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}`;
+}
 
 export function getStoredAuth() {
   try {
@@ -47,7 +59,7 @@ export async function apiFetch(path, { method = 'GET', body, token } = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

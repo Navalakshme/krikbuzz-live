@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Radio, ClipboardList, Target, MessageSquare, Sparkles } from 'lucide-react';
-import { apiFetch, cacheOfflineMatch, getOfflineMatch, getStoredAuth, setStoredAuth } from './api';
+import { apiFetch, cacheOfflineMatch, getOfflineMatch, getStoredAuth, setStoredAuth, getWsBaseUrl } from './api';
 import ScoreboardHeader from './components/ScoreboardHeader';
 import AuthModal from './components/AuthModal';
 import BallFeedTab from './components/BallFeedTab';
@@ -121,9 +121,8 @@ export default function App() {
 
     function connect() {
       if (stopped) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const since = lastSeqRef.current || 0;
-      const wsUrl = `${proto}//${window.location.host}/ws?matchId=${MATCH_ID}&since=${since}`;
+      const wsUrl = `${getWsBaseUrl()}/ws?matchId=${MATCH_ID}&since=${since}`;
       setWsStatus('connecting');
 
       const ws = new WebSocket(wsUrl);
