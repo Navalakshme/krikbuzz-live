@@ -2,10 +2,109 @@
 
 @layer base {
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #090d16;
-    color: #f1f5f9;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #f3f8f3;
+    color: #0f172a;
   }
+
+  .font-display {
+    font-family: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+/* Subtle repeating cricket doodles background (bats, balls, stumps, stars) */
+.cricket-doodle-bg {
+  background-color: #f3f8f3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' opacity='0.09'%3E%3C!-- Cricket Ball --%3E%3Ccircle cx='35' cy='38' r='13'/%3E%3Cpath d='M26 29 Q35 38 26 47 M44 29 Q35 38 44 47' stroke-dasharray='3 2'/%3E%3C!-- Stumps --%3E%3Cpath d='M126 24 L126 56 M134 24 L134 56 M142 24 L142 56 M124 23 L134 21 L144 23'/%3E%3C!-- Cricket Bat --%3E%3Cpath d='M110 112 L138 140 L130 148 L102 120 Z M106 116 L95 105'/%3E%3C!-- Boundary Flag --%3E%3Cpath d='M34 115 L34 148 M34 117 L52 123 L34 129'/%3E%3C!-- Sparkle --%3E%3Cpath d='M86 76 L86 88 M80 82 L92 82'/%3E%3Ccircle cx='160' cy='96' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@keyframes popZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) translateY(20px);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-4px);
+  }
+  35% {
+    transform: scale(1) translateY(0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-16px);
+  }
+}
+
+@keyframes wicketShake {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.06) rotate(-3deg);
+  }
+  25% {
+    transform: scale(1.06) rotate(3deg);
+  }
+  35% {
+    transform: scale(1) rotate(-2deg);
+  }
+  45% {
+    transform: scale(1) rotate(0deg);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-12px);
+  }
+}
+
+@keyframes sweepIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(0) scale(1.03);
+  }
+  30% {
+    transform: scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.animate-six-pop {
+  animation: popZoom 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-wicket-shake {
+  animation: wicketShake 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-four-sweep {
+  animation: sweepIn 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-run-pill {
+  animation: popZoom 1.3s ease-out forwards;
 }
 
 /* Custom subtle scrollbars */
@@ -17,6 +116,6 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(5, 150, 105, 0.25);
   border-radius: 9999px;
 }

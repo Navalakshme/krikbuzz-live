@@ -74,12 +74,12 @@ export default function AskMatchTab({ matchId }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-          <h2 className="text-base font-bold text-white">Ask the Match</h2>
+          <Sparkles className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+          <h2 className="font-display text-xl font-extrabold text-slate-900">Ask the Match</h2>
         </div>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-600">
           Strictly grounded in live recorded ball data — never invents stats, and refuses unanswerable questions.
         </p>
 
@@ -90,7 +90,7 @@ export default function AskMatchTab({ matchId }) {
               type="button"
               onClick={() => askQuestion(q)}
               disabled={loading}
-              className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-xs text-slate-300 transition hover:border-emerald-500 hover:text-emerald-300"
+              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100"
             >
               {q}
             </button>
@@ -110,7 +110,7 @@ export default function AskMatchTab({ matchId }) {
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about top scorer, wickets, run rate..."
             aria-label="Ask a question about the match"
-            className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none"
           />
           <button
             type="button"
@@ -119,8 +119,8 @@ export default function AskMatchTab({ matchId }) {
             title="Voice Ask the Match"
             className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
               listening
-                ? 'border-rose-500 bg-rose-500/20 text-rose-300 animate-pulse'
-                : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 hover:text-emerald-300'
+                ? 'border-rose-400 bg-rose-50 text-rose-600 animate-pulse'
+                : 'border-slate-300 bg-white text-slate-600 hover:border-emerald-500 hover:text-emerald-700'
             }`}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -129,13 +129,13 @@ export default function AskMatchTab({ matchId }) {
             type="submit"
             disabled={loading || !question.trim()}
             aria-label="Submit question"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-500 disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
           </button>
         </form>
 
-        {voiceError && <p className="mt-2 text-xs text-amber-300">{voiceError}</p>}
+        {voiceError && <p className="mt-2 text-xs font-medium text-amber-700">{voiceError}</p>}
       </div>
 
       {history.length > 0 && (
@@ -143,13 +143,13 @@ export default function AskMatchTab({ matchId }) {
           {history.map((item, idx) => (
             <div
               key={idx}
-              className={`rounded-2xl p-3.5 text-sm ${
+              className={`rounded-2xl p-3.5 text-sm shadow-sm ${
                 item.role === 'user'
-                  ? 'ml-8 bg-slate-800 text-slate-100'
-                  : 'mr-4 border border-emerald-500/30 bg-emerald-950/20 text-slate-100'
+                  ? 'ml-8 border border-slate-200 bg-white text-slate-900'
+                  : 'mr-4 border border-emerald-200 bg-emerald-50 text-slate-900'
               }`}
             >
-              <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                 {item.role === 'user' ? 'You' : 'Match AI'}
               </div>
               <p className="leading-relaxed">{item.text}</p>

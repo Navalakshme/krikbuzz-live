@@ -8,6 +8,7 @@ import ScorecardTab from './components/ScorecardTab';
 import PredictionsTab from './components/PredictionsTab';
 import ChatTab from './components/ChatTab';
 import AskMatchTab from './components/AskMatchTab';
+import BallEventOverlay from './components/BallEventOverlay';
 
 const MATCH_ID = 'demo';
 
@@ -36,14 +37,27 @@ export default function App() {
   const [wsStatus, setWsStatus] = useState('connecting');
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [simulating, setSimulating] = useState(false);
+  const [ballAnimation, setBallAnimation] = useState(null);
   const [notificationsEnabled, setNotificationsEnabled] = useState(
     () => typeof Notification !== 'undefined' && Notification.permission === 'granted'
   );
 
   const lastSeqRef = useRef(0);
+  const initialLoadedRef = useRef(false);
+  const animTimerRef = useRef(null);
   const wsRef = useRef(null);
   const notificationsRef = useRef(notificationsEnabled);
   notificationsRef.current = notificationsEnabled;
+
+  const triggerBallAnimation = useCallback((ball) => {
+    if (animTimerRef.current) clearTimeout(animTimerRef.current);
+    const id = `${ball.seq}-${Date.now()}`;
+    setBallAnimation({ id, ball });
+    const duration = ball.isWicket || ball.runsOffBat >= 4 ? 2000 : 1350;
+    animTimerRef.current = setTimeout(() => {
+      setBallAnimation((curr) => (curr?.id === id ? null : curr));
+    }, duration);
+  }, []);
 
   const refreshLeaderboardAndPredictions = useCallback(
     async (tokenOverride) => {
@@ -85,6 +99,7 @@ export default function App() {
         if (loadedBalls.length > 0) {
           lastSeqRef.current = loadedBalls[loadedBalls.length - 1].seq;
         }
+        initialLoadedRef.current = true;
         setChatMessages(chatRes.messages || []);
         await refreshLeaderboardAndPredictions();
       } catch (err) {
@@ -136,16 +151,21 @@ export default function App() {
         try {
           const msg = JSON.parse(event.data);
           if (msg.type === 'ball') {
-            // If match looped back to seq 1, reset local ball list
+            const isNewLiveBall = initialLoadedRef.current && msg.seq > lastSeqRef.current;
+
             if (msg.seq === 1 && lastSeqRef.current > 1) {
               setBalls([msg]);
               setSummaries([]);
               setMyPredictions([]);
+              triggerBallAnimation(msg);
             } else {
               setBalls((prev) => {
                 if (prev.some((b) => b.seq === msg.seq)) return prev;
                 return [...prev, msg];
               });
+              if (isNewLiveBall) {
+                triggerBallAnimation(msg);
+              }
             }
             lastSeqRef.current = msg.seq;
 
@@ -201,7 +221,7 @@ export default function App() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (wsRef.current) wsRef.current.close();
     };
-  }, [refreshLeaderboardAndPredictions]);
+  }, [refreshLeaderboardAndPredictions, triggerBallAnimation]);
 
   async function handleToggleNotifications() {
     if (typeof Notification === 'undefined') return;
@@ -242,7 +262,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-20 text-slate-100">
+    <div className="cricket-doodle-bg min-h-screen pb-20 text-slate-900">
+      <BallEventOverlay event={ballAnimation} />
+
       <ScoreboardHeader
         match={match}
         wsStatus={wsStatus}
@@ -258,7 +280,7 @@ export default function App() {
 
       <main className="mx-auto max-w-4xl px-4 py-4">
         {error && !match && (
-          <div role="alert" className="mb-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300">
+          <div role="alert" className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
             {error}
           </div>
         )}
@@ -291,7 +313,7 @@ export default function App() {
       {/* Mobile-first Bottom Navigation */}
       <nav
         aria-label="Match centre sections"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-900/10 bg-white/95 backdrop-blur-md"
       >
         <div className="mx-auto grid max-w-4xl grid-cols-5">
           {TABS.map((tab) => {
@@ -303,8 +325,8 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition ${
-                  active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-bold transition ${
+                  active ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />

@@ -1,11 +1,11 @@
 import { Sparkles, Trophy } from 'lucide-react';
 
 function getBallBadge(ball) {
-  if (ball.isWicket) return { label: 'W', cls: 'bg-rose-500 text-white' };
-  if (ball.extraType) return { label: `${ball.totalRuns}${ball.extraType}`, cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' };
-  if (ball.runsOffBat === 6) return { label: '6', cls: 'bg-emerald-500 text-slate-950 font-black' };
-  if (ball.runsOffBat === 4) return { label: '4', cls: 'bg-sky-500 text-slate-950 font-black' };
-  return { label: String(ball.totalRuns), cls: 'bg-slate-800 text-slate-200' };
+  if (ball.isWicket) return { label: 'W', cls: 'bg-rose-600 text-white shadow-sm' };
+  if (ball.extraType) return { label: `${ball.totalRuns}${ball.extraType}`, cls: 'bg-amber-100 text-amber-800 border border-amber-300' };
+  if (ball.runsOffBat === 6) return { label: '6', cls: 'bg-emerald-600 text-white font-black shadow-sm' };
+  if (ball.runsOffBat === 4) return { label: '4', cls: 'bg-sky-600 text-white font-black shadow-sm' };
+  return { label: String(ball.totalRuns), cls: 'bg-slate-100 text-slate-700 border border-slate-200' };
 }
 
 export default function BallFeedTab({ balls, summaries, loading }) {
@@ -13,7 +13,7 @@ export default function BallFeedTab({ balls, summaries, loading }) {
     return (
       <div className="space-y-3" aria-label="Loading ball feed">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-20 animate-pulse rounded-2xl bg-slate-900/80" />
+          <div key={i} className="h-20 animate-pulse rounded-2xl bg-white/80" />
         ))}
       </div>
     );
@@ -26,8 +26,10 @@ export default function BallFeedTab({ balls, summaries, loading }) {
     <div className="space-y-4">
       {/* Recent balls strip */}
       {recentSix.length > 0 && (
-        <div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-2.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Recent</span>
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-900/10 bg-white/95 px-4 py-2.5 shadow-sm">
+          <span className="font-display text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Recent Balls
+          </span>
           <div className="flex items-center gap-1.5">
             {recentSix.map((b) => {
               const badge = getBallBadge(b);
@@ -51,18 +53,18 @@ export default function BallFeedTab({ balls, summaries, loading }) {
           {summaries.map((sum) => (
             <section
               key={sum.innings}
-              className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4"
+              className="rounded-2xl border border-emerald-200 bg-emerald-50/95 p-4 shadow-sm"
               aria-label={`Innings ${sum.innings} summary`}
             >
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
                 <Trophy className="h-4 w-4" aria-hidden="true" />
                 Innings {sum.innings} Summary • {sum.battingTeam} {sum.runs}/{sum.wickets} ({sum.overs})
               </div>
-              <p className="mt-1.5 text-sm font-medium text-white">{sum.summaryText}</p>
-              <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
+              <p className="mt-1.5 text-sm font-semibold text-slate-900">{sum.summaryText}</p>
+              <ul className="mt-2.5 space-y-1 text-xs text-slate-700">
                 {sum.highlights.map((hl, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                     <span>{hl}</span>
                   </li>
                 ))}
@@ -74,8 +76,8 @@ export default function BallFeedTab({ balls, summaries, loading }) {
 
       {/* Empty state */}
       {ordered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
-          <p className="text-sm font-medium text-slate-300">Waiting for the first delivery...</p>
+        <div className="rounded-2xl border border-dashed border-emerald-300 bg-white/90 p-8 text-center shadow-sm">
+          <p className="text-sm font-semibold text-slate-700">Waiting for the first delivery...</p>
           <p className="mt-1 text-xs text-slate-500">Live balls arrive automatically every few seconds.</p>
         </div>
       ) : (
@@ -85,12 +87,14 @@ export default function BallFeedTab({ balls, summaries, loading }) {
             return (
               <li
                 key={ball.seq}
-                className={`rounded-2xl border p-3.5 transition ${
+                className={`rounded-2xl border p-3.5 shadow-sm transition ${
                   ball.isWicket
-                    ? 'border-rose-500/40 bg-rose-950/20'
-                    : ball.runsOffBat >= 4
-                    ? 'border-emerald-500/30 bg-slate-900'
-                    : 'border-slate-800/90 bg-slate-900/70'
+                    ? 'border-rose-300 bg-rose-50/95'
+                    : ball.runsOffBat === 6
+                    ? 'border-emerald-300 bg-emerald-50/95'
+                    : ball.runsOffBat === 4
+                    ? 'border-sky-300 bg-sky-50/95'
+                    : 'border-emerald-900/10 bg-white/95'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -100,23 +104,23 @@ export default function BallFeedTab({ balls, summaries, loading }) {
                     >
                       {badge.label}
                     </span>
-                    <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+                    <span className="text-[11px] font-bold text-slate-500 tabular-nums">
                       {ball.over - 1}.{ball.ballInOver}
                     </span>
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400">
-                      <span className="font-semibold text-slate-200">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+                      <span className="font-bold text-slate-800">
                         {ball.bowler} to {ball.batter}
                       </span>
-                      <span className="text-[11px] text-slate-500 tabular-nums">#{ball.seq}</span>
+                      <span className="text-[11px] font-medium text-slate-400 tabular-nums">#{ball.seq}</span>
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-200">
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
                       {ball.commentary || `${ball.totalRuns} run(s)`}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500">
-                      <Sparkles className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                    <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
                       <span>AI Commentary • Inn {ball.innings}</span>
                     </div>
                   </div>

@@ -59,30 +59,30 @@ export default function PredictionsTab({
   return (
     <div className="space-y-5">
       {/* Predict Next Over Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+      <section className="rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-            <h2 className="text-base font-bold text-white">Predict Next Over</h2>
+            <Target className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <h2 className="font-display text-xl font-extrabold text-slate-900">Predict Next Over</h2>
           </div>
           {isOverAvailable && (
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
               Inn {currentInnings} • Over {nextOver}
             </span>
           )}
         </div>
-        <p className="mt-1 text-xs text-slate-400">
-          Exact bucket: <strong className="text-emerald-400">+10 pts</strong> • Adjacent bucket:{' '}
-          <strong className="text-amber-300">+3 pts</strong>. Locks as soon as the over begins.
+        <p className="mt-1 text-xs text-slate-600">
+          Exact bucket: <strong className="text-emerald-700">+10 pts</strong> • Adjacent bucket:{' '}
+          <strong className="text-amber-600">+3 pts</strong>. Locks as soon as the over begins.
         </p>
 
         {!isOverAvailable ? (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-slate-400">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>No upcoming overs left in this innings. Wait for the next innings or match loop.</span>
           </div>
         ) : existingForNextOver ? (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               You predicted <strong>{existingForNextOver.bucket}</strong> for Over {nextOver}. Results score automatically at the end of the over.
@@ -102,12 +102,12 @@ export default function PredictionsTab({
                     onClick={() => setSelectedBucket(b.id)}
                     className={`rounded-xl border p-3 text-left transition ${
                       active
-                        ? 'border-emerald-500 bg-emerald-500/15 text-white'
-                        : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
                     }`}
                   >
-                    <div className="text-sm font-bold">{b.label}</div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">{b.hint}</div>
+                    <div className="font-display text-base font-extrabold">{b.label}</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500">{b.hint}</div>
                   </button>
                 );
               })}
@@ -116,10 +116,10 @@ export default function PredictionsTab({
             {feedback && (
               <div
                 role="alert"
-                className={`rounded-xl px-3 py-2 text-xs ${
+                className={`rounded-xl px-3 py-2 text-xs font-medium ${
                   feedback.type === 'success'
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'bg-rose-500/15 text-rose-300'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200'
                 }`}
               >
                 {feedback.text}
@@ -130,7 +130,7 @@ export default function PredictionsTab({
               type="button"
               onClick={submitPrediction}
               disabled={submitting}
-              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+              className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500 disabled:opacity-50"
             >
               {!user
                 ? 'Sign in to Predict'
@@ -144,24 +144,26 @@ export default function PredictionsTab({
 
       {/* My Predictions */}
       {user && myPredictions.length > 0 && (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-          <h3 className="text-sm font-bold text-white">Your Predictions</h3>
+        <section className="rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-sm">
+          <h3 className="font-display text-lg font-extrabold text-slate-900">Your Predictions</h3>
           <div className="mt-3 space-y-2">
             {myPredictions.slice(0, 8).map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between rounded-xl bg-slate-950 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-slate-200">
+                  <span className="font-semibold text-slate-800">
                     Inn {p.innings} • Over {p.over}
                   </span>
-                  <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">{p.bucket}</span>
+                  <span className="ml-2 rounded bg-white px-1.5 py-0.5 font-semibold text-slate-700 border border-slate-200">
+                    {p.bucket}
+                  </span>
                 </div>
                 {p.status === 'pending' ? (
-                  <span className="text-amber-300">Pending</span>
+                  <span className="font-semibold text-amber-600">Pending</span>
                 ) : (
-                  <span className={p.pointsAwarded > 0 ? 'font-bold text-emerald-400' : 'text-slate-500'}>
+                  <span className={p.pointsAwarded > 0 ? 'font-bold text-emerald-700' : 'text-slate-400'}>
                     {p.actualRuns} runs • +{p.pointsAwarded} pts
                   </span>
                 )}
@@ -172,18 +174,18 @@ export default function PredictionsTab({
       )}
 
       {/* Leaderboard */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+      <section className="rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <Trophy className="h-5 w-5 text-amber-400" aria-hidden="true" />
-          <h3 className="text-base font-bold text-white">Match Leaderboard</h3>
+          <Trophy className="h-5 w-5 text-amber-500" aria-hidden="true" />
+          <h3 className="font-display text-xl font-extrabold text-slate-900">Match Leaderboard</h3>
         </div>
         {leaderboard.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-400">No predictions scored yet. Be the first on the board!</p>
+          <p className="mt-3 text-xs text-slate-500">No predictions scored yet. Be the first on the board!</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-2 pr-2">#</th>
                   <th className="py-2 pr-2">Fan</th>
                   <th className="py-2 pr-2 text-right">Exact</th>
@@ -192,11 +194,11 @@ export default function PredictionsTab({
               </thead>
               <tbody>
                 {leaderboard.map((row, idx) => (
-                  <tr key={row.userId} className="border-b border-slate-800/50 last:border-0">
-                    <td className="py-2.5 pr-2 font-bold text-slate-400">{idx + 1}</td>
-                    <td className="py-2.5 pr-2 font-medium text-white">{row.name}</td>
-                    <td className="py-2.5 pr-2 text-right text-slate-300 tabular-nums">{row.exactHits}</td>
-                    <td className="py-2.5 text-right font-bold text-emerald-400 tabular-nums">{row.points}</td>
+                  <tr key={row.userId} className="border-b border-slate-100 last:border-0">
+                    <td className="py-2.5 pr-2 font-bold text-slate-500">{idx + 1}</td>
+                    <td className="py-2.5 pr-2 font-semibold text-slate-900">{row.name}</td>
+                    <td className="py-2.5 pr-2 text-right text-slate-600 tabular-nums">{row.exactHits}</td>
+                    <td className="py-2.5 text-right font-bold text-emerald-700 tabular-nums">{row.points}</td>
                   </tr>
                 ))}
               </tbody>
