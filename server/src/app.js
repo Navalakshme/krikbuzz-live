@@ -36,6 +36,21 @@ export function createApp({ db, wsHub, engine }) {
     chatTimestamps.set(userId, history);
   }
 
+  // In serverless mode (e.g. Vercel), advance the demo match on poll if >= 2.5s elapsed
+  async function maybeAdvanceServerlessDemo(matchId) {
+    if (!process.env.VERCEL || !engine || matchId !== 'demo') return;
+    const m = db.prepare('SELECT updated_at, last_seq FROM matches WHERE id = ?').get('demo');
+    if (!m) return;
+    const elapsed = Date.now() - new Date(m.updated_at).getTime();
+    if (m.last_seq === 0 || elapsed >= 2500) {
+      try {
+        await engine.simulateBall('demo');
+      } catch {
+        // ignore concurrent tick errors
+      }
+    }
+  }
+
   // Health
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -49,7 +64,8 @@ export function createApp({ db, wsHub, engine }) {
   });
 
   // Matches
-  app.get('/api/matches', (_req, res) => {
+  app.get('/api/matches', async (_req, res) => {
+    await maybeAdvanceServerlessDemo('demo');
     const matches = db.prepare('SELECT * FROM matches ORDER BY id ASC').all();
     const enriched = matches.map((m) => {
       const balls = db.prepare('SELECT * FROM balls WHERE match_id = ? ORDER BY seq ASC').all(m.id);
@@ -59,7 +75,8 @@ export function createApp({ db, wsHub, engine }) {
     res.json({ matches: enriched });
   });
 
-  app.get('/api/matches/:id', (req, res) => {
+  app.get('/api/matches/:id', async (req, res) => {
+    await maybeAdvanceServerlessDemo(req.params.id);
     const match = db.prepare('SELECT * FROM matches WHERE id = ?').get(req.params.id);
     if (!match) return res.status(404).json({ error: 'Match not found' });
     const balls = db.prepare('SELECT * FROM balls WHERE match_id = ? ORDER BY seq ASC').all(match.id);
@@ -80,7 +97,8 @@ export function createApp({ db, wsHub, engine }) {
   });
 
   // Balls with replay since=<seq>
-  app.get('/api/matches/:id/balls', (req, res) => {
+  app.get('/api/matches/:id/balls', async (req, res) => {
+    await maybeAdvanceServerlessDemo(req.params.id);
     const match = db.prepare('SELECT id FROM matches WHERE id = ?').get(req.params.id);
     if (!match) return res.status(404).json({ error: 'Match not found' });
 

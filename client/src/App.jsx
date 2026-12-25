@@ -129,6 +129,60 @@ export default function App() {
     };
   }, []);
 
+  // HTTP polling fallback when WebSocket is not connected (e.g., serverless hosting like Vercel)
+  useEffect(() => {
+    if (wsStatus === 'connected') return;
+    let cancelled = false;
+
+    const pollTimer = setInterval(async () => {
+      if (cancelled || !navigator.onLine) return;
+      try {
+        const since = lastSeqRef.current || 0;
+        const [matchRes, ballsRes, chatRes] = await Promise.all([
+          apiFetch(`/api/matches/${MATCH_ID}`),
+          apiFetch(`/api/matches/${MATCH_ID}/balls?since=${since}`),
+          apiFetch(`/api/matches/${MATCH_ID}/chat`),
+        ]);
+        if (cancelled) return;
+
+        if (matchRes.match) {
+          setMatch(matchRes.match);
+          setSummaries(matchRes.match.summaries || []);
+          cacheOfflineMatch(matchRes.match);
+        }
+
+        const newBalls = ballsRes.balls || [];
+        if (newBalls.length > 0) {
+          setBalls((prev) => {
+            const existing = new Set(prev.map((b) => b.seq));
+            const merged = [...prev];
+            for (const b of newBalls) {
+              if (!existing.has(b.seq)) merged.push(b);
+            }
+            return merged;
+          });
+          const latest = newBalls[newBalls.length - 1];
+          if (initialLoadedRef.current && latest.seq > lastSeqRef.current) {
+            triggerBallAnimation(latest);
+          }
+          lastSeqRef.current = latest.seq;
+        }
+
+        if (chatRes.messages) {
+          setChatMessages(chatRes.messages);
+        }
+        await refreshLeaderboardAndPredictions();
+      } catch {
+        // ignore transient poll errors
+      }
+    }, 2800);
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollTimer);
+    };
+  }, [wsStatus, refreshLeaderboardAndPredictions, triggerBallAnimation]);
+
   // WebSocket with automatic reconnect & since=<lastSeq> replay
   useEffect(() => {
     let stopped = false;
