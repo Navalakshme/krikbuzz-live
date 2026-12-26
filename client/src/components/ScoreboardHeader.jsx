@@ -30,7 +30,7 @@ export default function ScoreboardHeader({
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                 isOffline
                   ? 'bg-amber-100 text-amber-800'
-                  : wsStatus === 'connected'
+                  : wsStatus === 'connected' || wsStatus === 'polling'
                   ? 'bg-emerald-100 text-emerald-700'
                   : 'bg-slate-100 text-slate-600'
               }`}
@@ -41,7 +41,7 @@ export default function ScoreboardHeader({
               ) : (
                 <Wifi className="h-3 w-3" aria-hidden="true" />
               )}
-              {isOffline ? 'Offline Cache' : wsStatus === 'connected' ? 'LIVE' : 'Reconnecting'}
+              {isOffline ? 'Offline Cache' : wsStatus === 'connected' || wsStatus === 'polling' ? 'LIVE' : 'Reconnecting'}
             </span>
           </div>
 

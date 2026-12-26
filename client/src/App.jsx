@@ -145,6 +145,9 @@ export default function App() {
         ]);
         if (cancelled) return;
 
+        // Mark status as 'live-poll' so the header shows LIVE when API polling succeeds
+        setWsStatus((prev) => (prev === 'connected' ? prev : 'polling'));
+
         if (matchRes.match) {
           setMatch(matchRes.match);
           setSummaries(matchRes.match.summaries || []);
@@ -260,8 +263,8 @@ export default function App() {
 
       ws.onclose = () => {
         if (stopped) return;
-        setWsStatus('reconnecting');
-        reconnectTimer = setTimeout(connect, 1500);
+        setWsStatus((prev) => (prev === 'polling' ? 'polling' : 'reconnecting'));
+        reconnectTimer = setTimeout(connect, 15000);
       };
 
       ws.onerror = () => {
